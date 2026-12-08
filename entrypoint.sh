@@ -40,7 +40,7 @@ xdpyinfo >/dev/null
 openbox &
 children+=("$!")
 
-x11vnc -localhost -nopw -forever -shared -rfbport 5912 -quiet &
+x11vnc -localhost -nopw -forever -shared -rfbport 5912 -noxdamage -defer 40 -wait 25 -quiet &
 children+=("$!")
 
 websockify --web /app/web "0.0.0.0:${PORT}" 127.0.0.1:5912 &

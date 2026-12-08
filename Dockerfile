@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
@@ -7,13 +7,17 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     LANG=C.UTF-8 \
     PORT=7860 \
-    SCREEN_RESOLUTION=1440x900x24 \
-    UV_PYTHON_INSTALL_DIR=/opt/python \
+    SCREEN_RESOLUTION=1280x800x24 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
-    UV_PYTHON_PREFERENCE=only-managed
+    UV_PYTHON_PREFERENCE=only-system
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    python3 \
+    python3-tk \
+    fontconfig \
+    fonts-wqy-zenhei \
+    fonts-dejavu-core \
     xvfb \
     openbox \
     x11vnc \
@@ -22,17 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xauth \
     x11-utils \
     util-linux \
-    libx11-6 \
-    libxext6 \
-    libxrender1 \
-    libxft2 \
-    libfontconfig1 \
-    libfreetype6 \
-    fonts-wqy-zenhei \
-    fonts-dejavu-core \
-    xfonts-base \
-    xfonts-wqy \
-    xfonts-unifont \
+    && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -u 1000 user
@@ -41,8 +35,7 @@ WORKDIR /app/project
 
 COPY project/pyproject.toml project/uv.lock /app/project/
 
-RUN uv python install 3.13 \
-    && uv sync --frozen --no-dev --extra research --extra mie \
+RUN uv sync --frozen --no-dev --extra research --extra mie \
     && /opt/venv/bin/python -c "import tkinter, numpy, matplotlib, scipy, miepython, PIL; print('Imports OK, Tk:', tkinter.TkVersion)"
 
 COPY project/ /app/project/
@@ -56,7 +49,7 @@ RUN sed -i 's/\r$//' /app/entrypoint.sh \
     && ln -sf /usr/share/novnc/vendor /app/web/vendor \
     && ln -sf /usr/share/novnc/vnc.html /app/web/vnc.html \
     && mkdir -p /data/workspace /app/project/docs /tmp/runtime-user /home/user/.cache/matplotlib \
-    && chown -R user:user /app /data /tmp/runtime-user /home/user /opt/python /opt/venv
+    && chown -R user:user /app /data /tmp/runtime-user /home/user /opt/venv
 
 USER user
 ENV HOME=/home/user \
