@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: rainbow-workbench
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: SCREEN_RESOLUTION
+        value: 1280x800x24
