@@ -30,6 +30,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libfreetype6 \
     fonts-wqy-zenhei \
     fonts-dejavu-core \
+    xfonts-base \
+    xfonts-wqy \
+    xfonts-unifont \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -u 1000 user
